@@ -91,13 +91,22 @@ contains
     f_ref%iref=1
   end function f_ref_new
 
-  !> Dereferencing counter
+  !> Release one reference to an object, i.e. decrement its reference counter by one.
+  !! An ERR_REFERENCE_COUNTERS error is raised (and the counter is left unchanged)
+  !! if the counter is nullified, or if the decrement is not allowed (see @p count).
+  !! The counter itself is never freed here: use f_ref_free for that.
+  !! Typical usage: call f_unref(obj%rc,count=count), then free the object if count is 0.
   subroutine f_unref(f_ref,count)
     implicit none
+    !> Reference counter of the object. It must be associated (not nullified).
+    !! On exit, its value is decreased by one.
     type(f_reference_counter), intent(inout) :: f_ref
-    !> Reference counter. Gives the user the possiblity to free after unref
-    !! if present, it returns the number of counters associated to the object
-    !! if absent f_unref raise an exception in the case the object is orphan
+    !> If present, receives the number of references remaining after the decrement,
+    !! so that the caller can free the object when it reaches 0.
+    !! In that case, an error is raised only if the counter is already 0.
+    !! If absent, an error is raised when the counter is 1 or less, since releasing
+    !! the last reference would leave an orphan object that is never freed
+    !! (the last reference must be released with f_ref_free instead).
     integer, intent(out), optional :: count
 
     if (.not. associated(f_ref%iref)) then
