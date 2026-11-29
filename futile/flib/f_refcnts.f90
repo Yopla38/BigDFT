@@ -182,15 +182,26 @@ contains
     end if
   end subroutine f_ref
 
-  !> Associate two reference objects.
-  !! the destination is supposed to be in a nullified status,
-  !! and the second one is supposed to be valid
+  !> Make @p dest share the reference counter of @p src, i.e. register
+  !! a new reference to the object tracked by @p src.
+  !! On exit, @p dest points to the same counter and information dictionary
+  !! as @p src, and this shared counter is increased by one.
+  !! If @p dest was already associated with another counter, the reference it
+  !! held is first released (that counter is decreased by one).
+  !! An ERR_REFERENCE_COUNTERS error is raised if @p src is nullified or already
+  !! dereferenced (counter <= 0), or if @p dest is the last reference to its
+  !! previous object (counter equal to 1), since overwriting it would leave
+  !! an orphan object that is never freed (free it with f_ref_free first).
   subroutine f_ref_associate(src,dest)
     use yaml_output, only: yaml_dict_dump
     implicit none
-    !> Source reference. Should be in a valid state, which means
-    !! that iref should be at least one.
+    !> Source reference counter. It must be valid, i.e. associated
+    !! and with a counter of at least one. Although declared intent(in),
+    !! its (shared) counter is increased by one on exit.
     type(f_reference_counter), intent(in) :: src
+    !> Destination reference counter. It should preferably be nullified
+    !! (e.g. with f_ref_null). If it is associated, it must not hold the last
+    !! reference to its object. On exit, it shares the counter of @p src.
     type(f_reference_counter), intent(inout) :: dest
 
     !check source validity
