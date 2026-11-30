@@ -69,14 +69,23 @@ contains
     call yaml_map('References',f_ref%iref)
   end subroutine dump_ref_cnt
 
-  !> Allocate a reference counter
-  !! this function should be called whe the associated object starts
-  !! to be non-trivial
+  !> Create a new reference counter, with its count initialized to 1.
+  !! The counter and its information dictionary are allocated here;
+  !! they must be released with f_ref_free when the associated object is destroyed.
+  !! This function should be called when the associated object starts
+  !! to be non-trivial (e.g. once its components have been allocated).
+  !! Typical usage: obj%refcnt=f_ref_new('obj').
+  !! @return A new, associated reference counter holding one reference.
   function f_ref_new(id,address) result(f_ref)
     use f_precisions, only: f_address
     implicit none
+    !> Identifier of the referenced object (usually the name of its type),
+    !! stored under the 'Id' key of the counter information and printed in error reports.
     character(len=*), intent(in) :: id
+    !> Optional memory address of the referenced object, stored under
+    !! the 'Address of referenced object' key of the counter information.
     integer(f_address), intent(in), optional :: address
+    !> New reference counter (count equal to 1).
     type(f_reference_counter) :: f_ref
     !local variables
     type(dictionary), pointer :: dict
