@@ -140,11 +140,18 @@ contains
     end if
   end function f_ref_count
 
-  !> Free and check a reference counter
-  !!this should be called when calling the destructor of the
-  !!associated object
+  !> Check that a reference counter can be released and free it.
+  !! This should be called from the destructor of the associated object,
+  !! when the caller holds the last reference to it.
+  !! An ERR_REFERENCE_COUNTERS error is raised (and nothing is freed)
+  !! if the counter is nullified, or if the object is still referenced
+  !! elsewhere (counter greater than 1).
+  !! Otherwise the counter and its information dictionary are deallocated
+  !! and the counter is nullified (see f_ref_null).
   subroutine f_ref_free(f_ref)
     implicit none
+    !> Reference counter of the object to be destroyed. It must be associated
+    !! and hold at most one reference. On exit, it is in a nullified state.
     type(f_reference_counter), intent(inout) :: f_ref
 
     if (.not. associated(f_ref%iref)) then
