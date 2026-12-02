@@ -164,9 +164,18 @@ contains
 
   end subroutine f_ref_free
 
-  !> Increase the reference counter of a associated source
+  !> Add one reference to an object, i.e. increment its reference counter by one.
+  !! To be called each time a new pointer is made to reference the object
+  !! (e.g. obj_ptr => obj; call f_ref(obj_ptr%refcnt)), so that the reference
+  !! can later be released with f_unref.
+  !! An ERR_REFERENCE_COUNTERS error is raised (and the counter is left unchanged)
+  !! if the counter is nullified, or if its value is 0 or less (the object has
+  !! already been fully dereferenced and must be destroyed); in the latter case
+  !! the content of the counter is also dumped in yaml format.
   subroutine f_ref(src)
     implicit none
+    !> Reference counter of the object. It must be associated (not nullified)
+    !! and hold a positive value. On exit, its value is increased by one.
     type(f_reference_counter), intent(inout) :: src
     !check source validity
     if (.not. associated(src%iref)) then
