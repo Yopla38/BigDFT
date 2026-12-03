@@ -190,12 +190,20 @@ contains
 !!$    end do
   end function enum_has_attribute
 
-  !> used in the assignment. Change the basic enumerator but combine hte attributes of the previous one 
-  !! with the attributes of the present one
+  !> Update an enumerator with the value of another one, keeping its attributes.
+  !! The name and id of @p dest are replaced by those of @p src, while the
+  !! attributes (family chain) of @p src are added to the ones already held by
+  !! @p dest (attributes already present are not duplicated).
+  !! Unlike a plain assignment (dest=src), which would discard the attributes
+  !! of @p dest, this keeps them, e.g. to change the mode of an enumerator
+  !! without losing the families it belongs to.
+  !! @warning The attributes are linked through f_enum_attr, not copied:
+  !! the family pointer of the last attribute of @p dest may be modified.
   subroutine f_enum_update(dest,src)
     implicit none
-    type(f_enumerator), intent(in) :: src
-    type(f_enumerator), intent(inout) :: dest
+    type(f_enumerator), intent(in) :: src     !< enumerator providing the new name, id and extra attributes
+    type(f_enumerator), intent(inout) :: dest !< enumerator to update; on exit it has the name and id of @p src
+                                              !! and the union of both sets of attributes
     !local variables
     type(f_enumerator), pointer :: iter
 
