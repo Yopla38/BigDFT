@@ -95,11 +95,26 @@ contains
     nullify(en%family)
   end function f_enumerator_null
 
-  !>associate the enumerator to a family
+  !> Add the enumerator @p attr as an attribute (family) of the enumerator @p dest.
+  !! The attributes of an enumerator form a linked list through the
+  !! @c family pointer component: if @p dest has no attribute yet, its
+  !! @c family pointer is associated to @p attr; otherwise the list is walked
+  !! and @p attr is appended at its end, unless an attribute equal to @p attr
+  !! (same name and id) is already present, in which case nothing is done.
+  !! As the list is linked through the attributes themselves, the attributes
+  !! of @p attr (if any) also become reachable from @p dest.
+  !! Side effects: no copy is made, @p dest keeps a pointer to @p attr, and
+  !! when appending, the @c family component of the last attribute of the list
+  !! (an enumerator possibly shared with other enumerators) is modified.
+  !! After the call, @p dest also satisfies <tt>dest .hasattr. attr</tt>.
   subroutine f_enum_attr(dest,attr)
     implicit none
-    type(f_enumerator), intent(inout), target :: attr !< to avoid the parameter attribute
-    type(f_enumerator), intent(inout) :: dest
+    !> Enumerator to be added as attribute. It is declared intent(inout)
+    !! so that a named constant (parameter) cannot be passed, and target
+    !! because @p dest will point to it: the actual argument must therefore
+    !! have the target attribute and outlive @p dest.
+    type(f_enumerator), intent(inout), target :: attr
+    type(f_enumerator), intent(inout) :: dest !< Enumerator receiving the new attribute
     !local variables
     type(f_enumerator), pointer :: iter
     !print *,'ASSOCIATING',trim(char(dest)),trim(char(attr))
