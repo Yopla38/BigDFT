@@ -99,8 +99,20 @@ module f_trees
       ft%d => yaml_load(stream)
     end function f_tree_load
 
+    !> Release a tree: its reference counter is decremented by one (via f_unref).
+    !! If no other reference to the same dictionary remains, the dictionary is
+    !! destroyed (dict_free) and the reference counter is freed (f_ref_free).
+    !! Otherwise the dictionary, still shared by other trees, is left untouched
+    !! and only the dictionary pointer of @p ft is nullified.
+    !! @warning The reference counter of @p ft must be associated, i.e. the tree
+    !! must come from an assignment (e.g. <tt>ft=f_tree_new()</tt>) or from f_tree_cpy;
+    !! otherwise an ERR_REFERENCE_COUNTERS error is raised by f_unref.
     subroutine f_tree_free(ft)
       implicit none
+      !> Tree to be released.
+      !! On exit, its dictionary pointer is disassociated; when the dictionary
+      !! was shared, its reference counter is left pointing to the (decremented)
+      !! shared counter.
       type(f_tree), intent(inout) :: ft
       !local variables
       integer :: count
