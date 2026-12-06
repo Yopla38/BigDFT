@@ -138,9 +138,23 @@ module f_trees
     !dict1 = .copy. dict2
     !call f_tree_cpy(src=dict1,dest=dict2)
 
+    !> Deep copy of a tree: @p dest receives a new, independent dictionary
+    !! holding a copy of the content of @p src (made with dict_copy), together
+    !! with a brand new reference counter (id 'tree') set to 1.
+    !! Contrary to the assignment <tt>dest=src</tt> (f_tree_scpy), which is a
+    !! shallow copy sharing the same dictionary, modifying @p dest afterwards
+    !! does not affect @p src, and both trees have to be freed separately
+    !! with f_tree_free.
+    !! @warning The previous content of @p dest is NOT released: its dictionary
+    !! pointer and reference counter are simply overwritten. Call f_tree_free
+    !! on @p dest beforehand if it already holds a tree, to avoid a memory leak.
     subroutine f_tree_cpy(dest,src)
       implicit none
+      !> Tree receiving the copy. On exit, it owns a new dictionary
+      !! (empty if the dictionary of @p src is not associated) and a new
+      !! reference counter.
       type(f_tree), intent(inout) :: dest
+      !> Tree to be copied. It is left unchanged.
       type(f_tree), intent(in) :: src
      
       dest%rc=f_ref_new('tree')
