@@ -69,11 +69,21 @@ module f_trees
       call nullify_f_ref(ft%rc)
       
     end function f_tree_getitem
+
+    !> Return the subtree of src stored under the given key (implements src//key).
+    !! The result is a non-owning view: its dictionary pointer refers to the
+    !! child of src%d (no data is copied) and its reference counter is left
+    !! nullified, so it must not be freed with f_tree_free (this raises an error).
+    !! Assigning it to another f_tree with = creates a new reference counter
+    !! for the shared subtree.
+    !! @warning As with the dictionary operator //, the key is created
+    !! (with an empty value) in src if it does not exist yet, so src is modified.
+    !! If src%d is not associated, the dictionary pointer of the result is nullified.
     function f_tree_getkey(src,key) result(ft)
       implicit none
-      type(f_tree), intent(in) :: src
-      character(len=*), intent(in) :: key
-      type(f_tree) :: ft
+      type(f_tree), intent(in) :: src        !< tree in which the key is looked up
+      character(len=*), intent(in) :: key    !< key of the requested child (trailing blanks ignored)
+      type(f_tree) :: ft                     !< tree pointing to the child of src%d associated with key
 
       ft%d=>src%d//key
       !nullify the reference counter, to be considered when doing a copy
