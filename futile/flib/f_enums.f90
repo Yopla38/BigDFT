@@ -86,10 +86,19 @@ contains
     en=f_enumerator_null()
   end subroutine nullify_f_enum
 
+  !> Return a nullified enumerator, i.e. an f_enumerator in its default (unset) state:
+  !! its name is set to the placeholder 'nullified enumerator', its id to the
+  !! module's internal null value (NULL_INT = -1024) and its family (chain of
+  !! attributes) pointer is nullified.
+  !! Typically used to (re)initialize a variable, e.g. `en = f_enumerator_null()`.
+  !! The function is pure and has no side effects; in particular, attributes
+  !! previously attached to the variable it is assigned to are only detached,
+  !! never deallocated.
+  !! @return en the nullified enumerator
   pure function f_enumerator_null() result(en)
     use yaml_strings, only: f_strcpy
     implicit none
-    type(f_enumerator) :: en
+    type(f_enumerator) :: en !< nullified enumerator (null name, null id, no family)
     call f_strcpy(src=null_name,dest=en%name)
     en%id=null_int
     nullify(en%family)
