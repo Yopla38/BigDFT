@@ -89,11 +89,20 @@ module f_trees
       call set(ft%d,val)
     end subroutine f_tree_push_c0
 
+    !> Create a tree by parsing a YAML-formatted string.
+    !! Only the first YAML document contained in the string is kept
+    !! (see yaml_load); parsing errors are reported through the
+    !! futile error handling.
+    !! The reference counter of the returned tree is left nullified,
+    !! so the result is meant to be stored with the assignment
+    !! operator (e.g. ft=f_tree_load('{a: 1}')), which creates the
+    !! reference counter (see f_tree_scpy).
+    !! The tree has then to be released with f_tree_free.
     function f_tree_load(stream) result(ft)
       use yaml_parse
       implicit none
-      character(len=*), intent(in) :: stream
-      type(f_tree) :: ft
+      character(len=*), intent(in) :: stream !< YAML string to be parsed (e.g. '{key: value}')
+      type(f_tree) :: ft !< tree containing the parsed data (new dictionary allocated)
       
       !ft%rc=f_ref_new('loaded')
       ft%d => yaml_load(stream)
