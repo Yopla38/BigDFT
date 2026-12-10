@@ -28,10 +28,16 @@ module f_bibliography
       call dict_free(bibliography)
     end subroutine f_bib_finalize
 
-    !> update bibliography database from an array of characters
-    !! the char array might 
+    !> Update the module bibliography database with the entries of a dictionary.
+    !! The content of @p dict is deep-copied and recursively merged into the
+    !! database: new citation keys are added and the values of keys already
+    !! present are overwritten. The database is initialized if needed.
+    !! The input dictionary is left untouched and still belongs to the caller,
+    !! who remains responsible for freeing it (e.g. with dict_free).
     subroutine f_bib_update(dict)
       implicit none
+      !> Bibliographic entries indexed by citation key, typically the first
+      !! document of a database parsed with yaml_parse_database (biblio//0)
       type(dictionary), pointer :: dict
       call dict_copy(bibliography,dict)
     end subroutine f_bib_update
