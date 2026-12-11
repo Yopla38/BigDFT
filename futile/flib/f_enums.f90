@@ -80,9 +80,14 @@ module f_enums
 
 contains
 
+  !> Reset an enumerator to the null state, i.e. the value returned by f_enumerator_null():
+  !! its name is set to 'nullified enumerator', its id to the private NULL_INT value
+  !! and its family (attribute) pointer is nullified.
+  !! The attributes previously associated to @p en are only disassociated, not deallocated,
+  !! as the enumerator does not own them.
   pure subroutine nullify_f_enum(en)
     implicit none
-    type(f_enumerator), intent(out) :: en
+    type(f_enumerator), intent(out) :: en !< enumerator to be nullified (any previous content is discarded)
     en=f_enumerator_null()
   end subroutine nullify_f_enum
 
