@@ -41,10 +41,17 @@ contains
         err_action='When a reference counter is present each pointer association should be tracked, check for it')
  end subroutine refcnts_errors
 
+ !> Tell whether a reference counter is active, i.e. whether its
+ !! internal counter (component @p iref) is associated.
+ !! A counter created by f_ref_new is associated, whereas a counter
+ !! obtained from f_ref_null or nullify_f_ref is not.
+ !! This function has no side effect: the counter is neither
+ !! modified nor checked against its number of references.
+ !! @return .true. if @p f_ref%iref is associated, .false. otherwise
  pure function f_associated(f_ref)
    implicit none
-   type(f_reference_counter), intent(in) :: f_ref
-   logical :: f_associated
+   type(f_reference_counter), intent(in) :: f_ref !< reference counter to be tested
+   logical :: f_associated !< .true. if the counter is associated
    f_associated=associated(f_ref%iref)
  end function f_associated
 !!!reference counter objects
