@@ -149,10 +149,18 @@ module f_trees
 
     end subroutine f_tree_cpy
 
+    !> Dump the content of a tree in YAML format on the current default stream
+    !! (via yaml_dict_dump). If the tree has no associated dictionary,
+    !! an empty flow mapping (`{}`) is written instead, without advancing the line.
+    !! @warning The tree must own a reference counter, i.e. it must have been
+    !! stored in a variable through the assignment (=) or f_tree_cpy.
+    !! Temporary trees (e.g. the direct result of f_tree_new, f_tree_load or of
+    !! the // operator), whose reference counter is nullified, raise an error
+    !! via f_err_throw.
     subroutine f_tree_dump(ft)
       use yaml_output
       implicit none
-      type(f_tree), intent(in) :: ft
+      type(f_tree), intent(in) :: ft !< tree to be dumped (left unchanged)
       
       if (f_ref_count(ft%rc) == -1) then
          call f_err_throw('The tree cannot be dumped without affecting it,'//&
