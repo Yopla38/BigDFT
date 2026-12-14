@@ -57,9 +57,24 @@ module f_jmp
 
   end subroutine f_jmpbuf_set
 
+  !> Jump back to the point saved by the last call to f_jmpbuf_set
+  !! (C longjmp), unless the buffer has reached its final signal.
+  !! If jmpbuf%signal is equal to jmpbuf%destroy_signal, no jump is performed:
+  !! the jmp_buf storage is freed and jmpbuf is reset to its null state
+  !! (see f_jmpbuf_free), and the routine returns normally.
+  !! Otherwise the execution does not return: it resumes inside f_jmpbuf_set,
+  !! where setjmp returns the given signal, which is stored in jmpbuf%signal
+  !! (the registered callback, if any, is then called when this new signal
+  !! differs from jmpbuf%destroy_signal).
+  !! @warning the jump is done on the single global jmp_buf of the C layer
+  !! (jb_main in utils.c), so only one jump point can be active at a time.
   subroutine f_longjmp(jmpbuf,signal)
     implicit none
+    !> jump buffer previously armed by f_jmpbuf_set;
+    !! freed and nullified if its signal equals its destroy_signal
     type(f_jmpbuf), intent(inout) :: jmpbuf
+    !> value to be returned by setjmp after the jump
+    !! (default: jmpbuf%signal+1). A value of 0 is turned into 1 by longjmp
     integer, intent(in), optional :: signal
     !local variables
     integer :: sgn
