@@ -37,6 +37,22 @@ module f_environment
 
   contains
 
+    !> Read the FUTILE_* environment variables and store their values in the
+    !! public global variables of this module.
+    !! It is called by f_lib_initialize, before any other initialization.
+    !! The following variables are read:
+    !!  - FUTILE_DEBUG_MODE (integer): sets f_debug_level; f_debug is set to
+    !!    .true. if this level is nonzero
+    !!  - FUTILE_SIMULATION_MODE (integer): f_simulation_mode is set to .true.
+    !!    only if the value is 1
+    !!  - FUTILE_MALLOC_NAN_PADDING (integer): sets f_nan_pad_size
+    !!  - FUTILE_MEMORYLIMIT_GB (integer, in GB): sets f_memorylimit
+    !!  - FUTILE_PROFILING_DEPTH (integer): sets f_maximum_profiling_depth
+    !! A variable that is not defined in the environment leaves the
+    !! corresponding global variable unchanged (default values),
+    !! except f_debug, which is always recomputed from f_debug_level.
+    !! Values are read as integers (at most 8 characters): a value that cannot
+    !! be read as an integer makes the program stop with a runtime error.
     subroutine f_environment_acquire()
       implicit none
 
