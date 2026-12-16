@@ -34,11 +34,24 @@ module f_jmp
       jb%callback=int(0,f_long)
     end subroutine nullify_jmpbuf
 
-    !> set the setjmp call and retrieve the data associated to the
-    !!jmp_buf environment. Save them in the jmp_buf for later use
+    !> Set the jump point (through a C wrapper around setjmp) to which
+    !! subsequent calls to f_longjmp() return.
+    !! On the first call, jmpbuf%jmp_buf is allocated with the size of the
+    !! C jmp_buf type. The value returned by setjmp is stored in jmpbuf%signal:
+    !! 0 on the direct call, and the signal given to f_longjmp() each time
+    !! execution comes back here. Whenever this value differs from
+    !! jmpbuf%destroy_signal, the procedure whose address is stored in
+    !! jmpbuf%callback is executed before returning.
+    !! @warning The jump context is actually kept in a single static variable
+    !! on the C side, so only one jump point can be active at a time;
+    !! jmpbuf%jmp_buf only reserves memory of the matching size.
+    !! The caller is expected to set jmpbuf%callback and
+    !! jmpbuf%destroy_signal beforehand (see f_profile in time.f90).
     subroutine f_jmpbuf_set(jmpbuf)
       use dynamic_memory
       implicit none
+      !> jump buffer: callback and destroy_signal are read, jmp_buf is
+      !! allocated if needed and signal receives the setjmp return value
       type(f_jmpbuf), intent(inout) :: jmpbuf
       !local variables
       integer :: bufsize
