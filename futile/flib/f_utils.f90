@@ -635,24 +635,34 @@ contains
     end if
   end subroutine f_write
   
-  !> open a filename and retrieve the unteger for the unit
+  !> Open a file and return the integer unit connected to it.
+  !! If the file is already connected to a unit, that unit is returned
+  !! and the file is not reopened (the optional specifiers are then ignored).
+  !! Otherwise the first free unit greater than or equal to the value of
+  !! @p unit on entry is searched (see f_get_free_unit) and the file is opened on it.
+  !! If the open statement fails, an error of id INPUT_OUTPUT_ERROR is raised
+  !! via f_err_throw and @p unit is left unchanged.
   subroutine f_open_file(unit,file,status,position,action,binary)
     use yaml_strings, only: f_strcpy
     implicit none
-    !> integer of the unit. On entry, it indicates the 
-    !! suggested unit number. On exit, it indicates the free unit
-    !! which has been used for the file opening
+    !> Unit number. On entry, the suggested unit number from which the
+    !! search for a free unit starts (must be defined). On exit, the unit
+    !! connected to the file (either the unit it was already connected to,
+    !! or the free unit used to open it)
     integer, intent(inout) :: unit
-    !> filename
+    !> Name of the file to open (trailing blanks are ignored)
     character(len=*), intent(in) :: file
-    !> status
+    !> STATUS specifier of the open statement ('old', 'new', 'replace',
+    !! 'scratch' or 'unknown'). Default: 'unknown'
     character(len=*), intent(in), optional :: status
-    !> position
+    !> POSITION specifier of the open statement ('asis', 'rewind' or 'append').
+    !! Default: 'asis'
     character(len=*), intent(in), optional :: position
-    !> action
+    !> ACTION specifier of the open statement ('read', 'write' or 'readwrite').
+    !! Default: 'readwrite'
     character(len=*), intent(in), optional :: action
-    !> if true, the file will be opened in the unformatted i/o
-    !! if false or absent, the file will be opened for formatted i/o
+    !> If .true., the file is opened for unformatted I/O;
+    !! if .false. or absent, it is opened for formatted I/O
     logical, intent(in), optional :: binary
     !local variables
     integer :: unt,ierror
