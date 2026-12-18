@@ -519,8 +519,16 @@ contains
 
   end subroutine f_mkdir
 
+  !> Delete a file from the filesystem, if it exists.
+  !! If the file is currently connected to a Fortran unit, that unit is
+  !! closed first; the file is then removed with the C function
+  !! unlink() (wrapper `delete` in utils.c).
+  !! Nothing is done if the file does not exist.
+  !! An error of type INPUT_OUTPUT_ERROR is raised (via f_err_throw)
+  !! if the existence inquiry, the closing of the unit or the deletion fails.
   subroutine f_delete_file(file)
     implicit none
+    !> path of the file to be deleted (trailing blanks are ignored)
     character(len=*), intent(in) :: file
     !local variables
     logical :: exists
